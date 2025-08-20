@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Marker PRO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="bg-gray-100 flex flex-col items-center p-4 min-h-screen">
+    <header class="w-full max-w-4xl text-center mb-6">
+        <h1 class="text-3xl font-extrabold text-gray-800 mb-2">PDF Marker Simples</h1>
+        <p class="text-gray-600">Leia, marque e salve seus PDFs com facilidade.</p>
+    </header>
+
+    <div id="toolbox" class="flex flex-col md:flex-row items-center justify-between p-4 bg-gray-50 border-b border-gray-200 rounded-t-xl">
+        <div class="flex items-center space-x-4 mb-4 md:mb-0">
+            <label for="pdf-file-input" class="cursor-pointer bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300 transition duration-200">
+                <i class="fas fa-file-upload mr-2"></i> Abrir PDF
+            </label>
+            <input type="file" id="pdf-file-input" accept="application/pdf" class="hidden">
+
+            <button id="highlight-mode-button" class="action-button p-2 rounded-md hover:bg-yellow-100 transition duration-200" data-type="highlight" title="Realçar">
+                <i class="fas fa-highlighter text-yellow-500"></i>
+            </button>
+            <button id="underline-mode-button" class="action-button p-2 rounded-md hover:bg-blue-100 transition duration-200" data-type="underline" title="Sublinhar">
+                <i class="fas fa-underline text-blue-500"></i>
+            </button>
+            <button id="strikeout-mode-button" class="action-button p-2 rounded-md hover:bg-red-100 transition duration-200" data-type="strikeout" title="Riscado">
+                <i class="fas fa-strikethrough text-red-500"></i>
+            </button>
+            <button id="note-mode-button" class="action-button p-2 rounded-md hover:bg-orange-100 transition duration-200" data-type="note" title="Adicionar Nota">
+                <i class="fas fa-comment-dots text-orange-500"></i>
+            </button>
+            
+            <button id="erase-mode-button" class="action-button p-2 rounded-md hover:bg-gray-200 transition duration-200" data-type="erase" title="Apagar Anotação">
+                <i class="fas fa-eraser text-gray-500"></i>
+            </button>
+
+            <div class="relative ml-4">
+                <button id="advanced-menu-button" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600">
+                    <i class="fas fa-ellipsis-v"></i>
+                    <span class="ml-2">Menu</span>
+                </button>
+                
+                <div id="advanced-menu-dropdown" class="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-50 hidden">
+                    <button id="translate-selection-button" class="menu-item block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                        Traduzir Seleção
+                    </button>
+                    <hr class="my-1">
+                    <button id="generate-selections-pdf-button" class="menu-item block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                        Gerar PDF de Seleções
+                    </button>
+                </div>
+            </div>
+            
+            <button id="undo-highlight-button" class="p-2 rounded-md hover:bg-gray-200 transition duration-200" title="Desfazer Última Ação" disabled>
+                <i class="fas fa-undo text-gray-500"></i>
+            </button>
+            <button id="clear-selection-button" class="p-2 rounded-md hover:bg-gray-200 transition duration-200" title="Limpar Seleção">
+                <i class="fas fa-eraser text-gray-500"></i>
+            </button>
+        </div>
+
+        <div class="flex items-center space-x-4">
+            <span class="text-gray-700 font-semibold text-sm">Cor:</span>
+            <input type="color" id="color-picker" value="#FFFF00" class="w-8 h-8 rounded-full border-2 border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-600 transition duration-200" title="Escolha a cor da marcação">
+            <button id="download-button" class="bg-gray-800 text-white px-4 py-2 rounded-md hover:bg-gray-900 transition duration-200" title="Salvar Anotações">
+                <i class="fas fa-download mr-2"></i> Baixar PDF
+            </button>
+            <button id="dark-mode-toggle" class="p-2 rounded-md hover:bg-gray-200 transition duration-200" title="Modo Escuro">
+                <i class="fas fa-moon text-gray-500"></i>
+            </button>
+            <button id="open-annotations-panel-button" class="p-2 rounded-md hover:bg-gray-200 transition duration-200" title="Ver Anotações">
+                <i class="fas fa-stream text-gray-500"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="pdf-viewer-container" class="w-full max-w-4xl p-2">
+        <p id="no-pdf-message" class="text-center text-gray-500 mt-20">Por favor, abra um arquivo PDF para começar.</p>
+    </div>
+
+    <div id="loading-overlay" class="hidden">
+        Carregando PDF...
+    </div>
+
+    <div id="llm-summary-modal" class="hidden fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center p-4 z-50">
+        <div class="bg-white p-6 rounded-xl shadow-xl max-w-lg w-full">
+            <h3 id="llm-modal-title" class="text-xl font-bold mb-4 text-gray-800"></h3>
+            <div id="llm-summary-content" class="text-gray-700 mb-4 max-h-60 overflow-y-auto">
+            </div>
+            <button id="close-llm-summary-modal" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full shadow-md transition duration-300 ease-in-out">
+                Fechar
+            </button>
+        </div>
+    </div>
+
+    <div id="add-note-modal" class="hidden fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center p-4 z-50">
+        <div class="bg-white p-6 rounded-xl shadow-xl max-w-md w-full">
+            <h3 class="text-xl font-bold mb-4 text-gray-800">Adicionar Nota</h3>
+            <textarea id="note-text-area" class="w-full p-2 border border-gray-300 rounded-md mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500" rows="5" placeholder="Digite sua nota aqui..."></textarea>
+            <div class="flex justify-end gap-2">
+                <button id="save-note-button" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-full shadow-md transition duration-300 ease-in-out">
+                    Salvar Nota
+                </button>
+                <button id="cancel-note-button" class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-full shadow-md transition duration-300 ease-in-out">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="combined-pdf-preview-modal" class="hidden fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center p-4 z-50">
+        <div class="bg-white p-6 rounded-xl shadow-xl max-w-3xl w-full h-[90vh] flex flex-col">
+            <h3 class="text-xl font-bold mb-4 text-gray-800">Pré-visualização do PDF de Seleções</h3>
+            <iframe id="combined-pdf-iframe" class="flex-grow mb-4 rounded-md" frameborder="0"></iframe>
+            <div class="flex justify-end gap-2">
+                <button id="download-combined-pdf" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-full shadow-md transition duration-300 ease-in-out">
+                    Baixar PDF
+                </button>
+                <button id="close-combined-pdf-preview-modal" class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-full shadow-md transition duration-300 ease-in-out">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="annotations-panel" class="hidden">
+        <h3 class="text-xl font-bold mb-4 text-gray-800">Minhas Marcações e Notas</h3>
+        <button id="close-annotations-panel-button" class="absolute top-4 right-4 text-gray-600 hover:text-gray-800 text-2xl font-bold">&times;</button>
+        <div id="annotations-list">
+            <p class="text-gray-500 text-sm">Nenhuma marcação ou nota adicionada ainda.</p>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="js/pdfHandler.js"></script>
+    <script src="js/annotations.js"></script>
+    <script src="js/uiHandler.js"></script>
+    <script src="js/llmIntegration.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

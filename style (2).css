@@ -1,0 +1,164 @@
+/* Define a fonte Inter */
+body {
+    font-family: 'Inter', sans-serif;
+}
+/* Estilos para o contêiner do PDF */
+#pdf-viewer-container {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - 120px); /* Ajusta a altura para caber na tela */
+    overflow: auto; /* Permite rolagem se o PDF for maior */
+    background-color: #f0f0f0;
+    border-radius: 0.75rem; /* rounded-xl */
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-lg */
+}
+/* Estilos para as páginas do PDF */
+.pdf-page-wrapper {
+    position: relative;
+    margin: 10px auto; /* Centraliza as páginas */
+    background-color: white;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06); /* shadow-md */
+    border-radius: 0.5rem; /* rounded-md */
+}
+.pdf-page-canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+/* Camada de texto para seleção */
+.textLayer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    opacity: 0.7; /* Torna o texto um pouco transparente para ver o highlight por baixo */
+    line-height: 1;
+    font-size: 1px; /* Tamanho da fonte mínima para não afetar o layout visual */
+    color: transparent; /* Torna o texto invisível mas selecionável */
+    user-select: text; /* Permite seleção de texto */
+    -moz-user-select: text;
+    -webkit-user-select: text;
+}
+.textLayer span {
+    position: absolute;
+    white-space: pre; /* Preserva espaços em branco */
+    cursor: text;
+}
+/* Estilos para o carregamento - Adicionado display: none; para garantir que comece oculto */
+#loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    color: white;
+    font-size: 1.5rem;
+    border-radius: 0.75rem; /* rounded-xl */
+    display: none; /* Garante que o overlay esteja oculto por padrão */
+}
+/* Estilos para o modal de pré-visualização do PDF de seleções */
+#combined-pdf-preview-modal {
+    background-color: rgba(0, 0, 0, 0.75);
+}
+#combined-pdf-preview-modal iframe {
+    width: 100%;
+    height: calc(100vh - 200px); /* Ajusta a altura do iframe */
+    border-radius: 0.5rem;
+}
+/* Estilos para o painel de marcações */
+#annotations-panel {
+    position: fixed;
+    right: 0;
+    top: 0;
+    height: 100%;
+    width: 300px;
+    background-color: #f9fafb; /* bg-gray-50 */
+    box-shadow: -4px 0 6px -1px rgba(0, 0, 0, 0.1), -2px 0 4px -1px rgba(0, 0, 0, 0.06);
+    transform: translateX(100%);
+    transition: transform 0.3s ease-in-out;
+    z-index: 900;
+    padding: 1rem;
+    overflow-y: auto;
+    border-left: 1px solid #e5e7eb; /* border-gray-200 */
+}
+#annotations-panel.open {
+    transform: translateX(0);
+}
+.annotation-item {
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    background-color: #ffffff;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.annotation-item:hover {
+    background-color: #f3f4f6; /* bg-gray-100 */
+}
+.annotation-item .text-snippet {
+    font-size: 0.875rem; /* text-sm */
+    color: #4b5563; /* text-gray-700 */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.annotation-item .page-info {
+    font-size: 0.75rem; /* text-xs */
+    color: #6b7280; /* text-gray-500 */
+    margin-top: 0.25rem;
+}
+.annotation-item .annotation-type {
+    font-size: 0.75rem;
+    font-weight: bold;
+    margin-right: 0.5rem;
+}
+/* Dark Mode Styles */
+body.dark {
+    background-color: #1a202c; /* dark:bg-gray-900 */
+    color: #e2e8f0; /* dark:text-gray-200 */
+}
+body.dark header h1, body.dark header p {
+    color: #e2e8f0;
+}
+body.dark .bg-white {
+    background-color: #2d3748; /* dark:bg-gray-800 */
+}
+body.dark .text-gray-700 {
+    color: #a0aec0; /* dark:text-gray-400 */
+}
+body.dark #pdf-viewer-container {
+    background-color: #2d3748; /* dark:bg-gray-800 */
+}
+body.dark .pdf-page-wrapper {
+    background-color: #1a202c; /* dark:bg-gray-900 */
+    box-shadow: 0 1px 3px 0 rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(255, 255, 255, 0.06);
+}
+body.dark #no-pdf-message {
+    color: #a0aec0;
+}
+body.dark #annotations-panel {
+    background-color: #1a202c; /* dark:bg-gray-900 */
+    box-shadow: -4px 0 6px -1px rgba(255, 255, 255, 0.1), -2px 0 4px -1px rgba(255, 255, 255, 0.06);
+    border-left-color: #4a5568; /* dark:border-gray-700 */
+}
+body.dark .annotation-item {
+    background-color: #2d3748; /* dark:bg-gray-800 */
+    box-shadow: 0 1px 2px 0 rgba(255, 255, 255, 0.05);
+}
+body.dark .annotation-item:hover {
+    background-color: #4a5568; /* dark:bg-gray-700 */
+}
+body.dark .annotation-item .text-snippet {
+    color: #e2e8f0;
+}
+body.dark .annotation-item .page-info {
+    color: #cbd5e0;
+}
